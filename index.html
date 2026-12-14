@@ -116,7 +116,7 @@ th,td{border:1px solid #aab3c4;padding:5px 6px;text-align:left;vertical-align:to
  <div id="clock"></div>
 </header>
 <div id="wrap"><nav></nav><main></main></div>
-<footer>Project BIGKIS, Cluster 4 &nbsp;|&nbsp; Developed by Mark Jumil T. Padilla, School Head &nbsp;|&nbsp; Version 1.5 &nbsp;|&nbsp; Latest update: December 15, 2026</footer>
+<footer>Project BIGKIS, Cluster 4 &nbsp;|&nbsp; Developed by Mark Jumil T. Padilla, School Head &nbsp;|&nbsp; Version 1.6 &nbsp;|&nbsp; Latest update: December 15, 2026</footer>
 <div id="toast" role="status"></div>
 <script>//---------------------------------------------------------------------
 //
@@ -2481,6 +2481,7 @@ function drawNav(page){
   h+=`<button id="inset" class="${page==='inset'?'on':''}" aria-expanded="${insetOpen}">&#128218; Term 2: End of Term INSET 2026 ${insetOpen?'&#9662;':'&#9656;'}</button>`;
   if(insetOpen) h+='<div class="sub">'+a('test/pre','&#128203; Pre Test')+a('moments','&#128248; INSET Moments')+a('qame','&#128221; QAME')+a('test/post','&#127919; Post Test')+a('certificates','&#127942; Certificates')+'</div>';
   if(S.user.role!=='Teacher') h+=a('reports','&#128424; QAME Results');
+  if(S.user.printer) h+=a('printing','&#127891; Certificate Printing');
   if(S.user.role==='Admin') h+=a('admin','&#128273; Admin');
   h+='<button id="out">&#128682; Sign out</button>';
  } else h+=a('signin','&#128273; Sign in')+a('register','&#128221; Register');
@@ -2497,7 +2498,7 @@ function route(){
  if(S && S.user.must==='Yes' && page!=='home' && page!=='verify') page='newpin';
  if(S && page==='signin') page='profile';
  drawNav(page==='test'?'test/'+arg:page);main.scrollTop=0;
- ({register,home:()=>wall(false),post:()=>wall(false,arg),signin,newpin,profile,inset,qame:()=>arg?form(arg):days(),moments:()=>wall(true),reports,admin,certificates,verify:()=>verifyPage(arg),test:()=>quiz(arg)}[page]||(()=>wall(false)))();
+ ({register,home:()=>wall(false),post:()=>wall(false,arg),signin,newpin,profile,inset,qame:()=>arg?form(arg):days(),moments:()=>wall(true),reports,admin,certificates,printing,verify:()=>verifyPage(arg),test:()=>quiz(arg)}[page]||(()=>wall(false)))();
 }
 const html = h => main.innerHTML='<div class="box">'+h+'</div>';
 const STRANDS=[['Baluyan ES','#d93025'],['Canaan ES','#e8710a'],['Dumpok ES','#f4b400'],['Guintolan ES','#22a55b'],['Lower Baluran ES','#3b8bff'],['New Guintolan PS','#b36bff']];
@@ -2693,12 +2694,13 @@ async function admin(){
  html(`<h1>Admin</h1>
  <div class="card"><h2>Edit requests (${D.requests.length})</h2>${D.requests.map((r,i)=>`<div class="item"><b>${esc(r.name)}</b>, ${esc(r.school)}, Day ${r.day}<br>${esc(r.note)}<br><button class="btn sm" data-q="${i}" data-op="allow">Allow edit</button><button class="btn alt sm" data-q="${i}" data-op="deny">Decline</button></div>`).join('')||'<p class="mut">None</p>'}</div>
  <div class="card"><h2>Copy and paste flags (${D.flags.length})</h2><p class="mut">"Blocked" means a paste was tried and stopped. "Possible" means a long text appeared at once. Voice typing or keyboard suggestions can also cause "possible", so please check before deciding.</p>${D.flags.map(f=>`<div class="item"><b>${esc(f.name)}</b>, ${esc(f.school)}, Day ${f.day}<br>${Object.entries(f.flags).map(([k,v])=>qn(k)+': '+(v.blocked?`<span class="tag bad">Blocked ${v.blocked}</span>`:'')+(v.possible?`<span class="tag warn">Possible ${v.possible}</span>`:'')).join(' &nbsp; ')}</div>`).join('')||'<p class="mut">None</p>'}</div>
- <div class="card"><h2>Accounts (${D.people.length})</h2><input id="find" placeholder="Search name or school" aria-label="Search name or school"><div class="scroll"><table><tr><th>Name and email</th><th>PIN</th><th>Done</th><th>Settings</th></tr>${D.people.map((p,i)=>`<tr data-f="${esc((p.name+' '+p.school).toLowerCase())}"><td><b>${esc(p.name)}</b><br>${esc(p.email)}<br>${esc(p.school)}</td><td>${p.role==='Admin'?'Hidden':esc(p.pin)}${p.must==='Yes'?'<br><span class="tag">default</span>':''}</td><td>Day 1: ${p.days[1]==='done'?'Yes':'No'}<br>Day 2: ${p.days[2]==='done'?'Yes':'No'}<br>Post: ${p.posted?'Yes':'No'}</td><td>${p.role==='Admin'?'Admin':`<select data-i="${i}" data-op="role" aria-label="Role">${opts(['Teacher','School Head'],p.role)}</select><select data-i="${i}" data-op="status" aria-label="Status">${opts(['Active','On leave','Blocked'],p.status)}</select><button class="btn alt sm" data-i="${i}" data-op="reset">Reset PIN</button>`}</td></tr>`).join('')}</table></div></div>
+ <div class="card"><h2>Accounts (${D.people.length})</h2><input id="find" placeholder="Search name or school" aria-label="Search name or school"><div class="scroll"><table><tr><th>Name and email</th><th>PIN</th><th>Done</th><th>Settings</th></tr>${D.people.map((p,i)=>`<tr data-f="${esc((p.name+' '+p.school).toLowerCase())}"><td><b>${esc(p.name)}</b><br>${esc(p.email)}<br>${esc(p.school)}</td><td>${p.role==='Admin'?'Hidden':esc(p.pin)}${p.must==='Yes'?'<br><span class="tag">default</span>':''}</td><td>Day 1: ${p.days[1]==='done'?'Yes':'No'}<br>Day 2: ${p.days[2]==='done'?'Yes':'No'}<br>Post: ${p.posted?'Yes':'No'}</td><td>${p.role==='Admin'?'Admin':`<select data-i="${i}" data-op="role" aria-label="Role">${opts(['Teacher','School Head'],p.role)}</select><select data-i="${i}" data-op="status" aria-label="Status">${opts(['Active','On leave','Blocked'],p.status)}</select><button class="btn alt sm" data-i="${i}" data-op="reset">Reset PIN</button><label class="row"><input type="checkbox" data-pr="${i}" style="width:auto" ${p.printer?'checked':''}> AO for certificate printing</label>`}</td></tr>`).join('')}</table></div></div>
  <form class="card"><h2>Add an account</h2><label>Complete name</label><input name="name" required><label>Email address</label><input name="email" type="email" required><label>School</label><select name="school">${opts(Object.keys(SCHOOLS),'')}</select><label>Position</label><select name="position">${opts(POSITIONS,'')}</select><button class="btn">Add</button></form>`);
  const go=(el,body)=>run(el,async()=>{await api('admin',body);toast('Saved.');admin()});
  $$('[data-q]',main).forEach(b=>b.onclick=()=>{const r=D.requests[b.dataset.q];go(b,{op:b.dataset.op,email:r.email,day:r.day})});
  $$('button[data-i]',main).forEach(b=>b.onclick=()=>confirm('Reset this PIN to 2026?')&&go(b,{op:'reset',email:D.people[b.dataset.i].email}));
  $$('select[data-i]',main).forEach(s=>s.onchange=()=>go(s,{op:s.dataset.op,value:s.value,email:D.people[s.dataset.i].email}));
+ $$('[data-pr]',main).forEach(x=>x.onchange=()=>go(x,{op:'printer',value:x.checked,email:D.people[x.dataset.pr].email}));
  $('#find').oninput=e=>$$('tr[data-f]',main).forEach(t=>t.hidden=!t.dataset.f.includes(e.target.value.toLowerCase()));
  $('form',main).onsubmit=e=>{e.preventDefault();go($('form .btn',main),{op:'add',...Object.fromEntries(new FormData(e.target))})};
  adminExtra(D);
@@ -2850,7 +2852,7 @@ async function certificates(){
  const n=TASKS.filter(t=>D.tasks[t[0]]).length;
  html(`<h1>Certificates</h1><div class="card"><h2>${D.done?'&#127881; All tasks completed':'Complete all tasks to get your certificate'}</h2><div class="bar"><span style="width:${n*20}%"></span></div><p class="mut">${n} of 5 done</p>
  ${TASKS.map(t=>`<div class="item">${D.tasks[t[0]]?'&#9989; '+t[1]:'&#11036; <a href="'+t[2]+'">'+t[1]+'</a>'}</div>`).join('')}</div>
- ${D.certs.map((c,i)=>`<div class="card"><h2>${CKIND[c.type]}</h2><div class="cert" id="pv${i}"></div>${D.done?`<button class="btn" data-dl="${i}">&#11015; Download PDF (A4)</button><p class="mut">Downloaded ${c.downloads} time(s). Generated: ${stamp(c.generated)}. Last download: ${stamp(c.last)}.</p>`:'<p class="mut">&#128274; The download opens when all tasks are done.</p>'}</div>`).join('')}`);
+ ${D.certs.map((c,i)=>`<div class="card"><h2>${CKIND[c.type]}</h2><div class="cert" id="pv${i}"></div>${D.done?`<button class="btn" data-dl="${i}">&#11015; Download PDF (A4)</button><p class="mut">Downloaded ${c.downloads} time(s). Generated: ${stamp(c.generated)}. Last download: ${stamp(c.last)}${c.by?' by '+esc(c.by):''}.</p>`:'<p class="mut">&#128274; The download opens when all tasks are done.</p>'}</div>`).join('')}`);
  D.certs.forEach((c,i)=>{const cv=drawCert(c);const box=$('#pv'+i);box.appendChild(cv);if(!D.done){cv.style.filter='blur('+((5-n)*1.6+1)+'px)';box.classList.add('locked')}});
  $$('[data-dl]',main).forEach(b=>b.onclick=()=>run(b,async()=>{const c=D.certs[b.dataset.dl];await api('certLog',{type:c.type});await pdfOf([c],CKIND[c.type]+' '+c.name+'.pdf');certificates()}));
 }
@@ -2862,22 +2864,42 @@ async function adminExtra(D){
  const cell=v=>v===undefined?'No':v==='draft'?'In progress':v+' / '+D.total;
  box.insertAdjacentHTML('afterbegin',`<div class="card"><h2>Post Test</h2><p>It is now <b>${D.postOpen?'OPEN':'CLOSED'}</b> to participants.</p><button class="btn" id="po">${D.postOpen?'Close the Post Test':'Open the Post Test'}</button></div>
  <div class="card"><h2>Test Scores</h2><p>Mean, Pre Test: <b>${mean('pre')}</b> &nbsp; Post Test: <b>${mean('post')}</b></p><div class="scroll" style="max-height:340px;overflow:auto"><table><tr><th>Name</th><th>School</th><th>Pre</th><th>Post</th></tr>${T.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.school)}</td><td>${cell(t.pre)}</td><td>${cell(t.post)}</td></tr>`).join('')}</table></div></div>
- <div class="card"><h2>All Certificates</h2><button class="btn" id="load">Load certificates</button><div id="certs"></div></div>`);
+`);
  $('#po').onclick=e=>run(e.target,async()=>{await api('admin',{op:'postOpen',value:!D.postOpen});admin()});
- $('#load').onclick=e=>run(e.target,async()=>{
-  const L=await api('allCerts');L.sort((a,b)=>a.school.localeCompare(b.school)||a.name.localeCompare(b.name));
-  $('#certs').innerHTML=`<label>Which certificates</label><select id="ct"><option value="participation">Participation</option><option value="recognition">Recognition (Facilitators, Program Management Team, Process Observer)</option></select>
+}
+
+/* Bulk printing: the admin and the assigned AO only */
+const SHORT={pre:'Pre Test',moments:'Photo post',day1:'QAME Day 1',day2:'QAME Day 2',post:'Post Test'};
+async function printing(){
+ if(!S.user.printer){location.hash='#home';return}
+ const here=location.hash;html('<p>Loading...</p>');
+ let L;const load=async()=>{L=await api('allCerts');L.sort((a,b)=>a.school.localeCompare(b.school)||a.name.localeCompare(b.name))};
+ try{await load()}catch(e){return html('<div class="card">'+esc(e.message)+'</div>')}
+ if(location.hash!==here)return;
+ html(`<h1>Certificate Printing</h1><div class="card"><label>Which certificates</label><select id="ct"><option value="participation">Participation</option><option value="recognition">Recognition (Facilitators, Program Management Team, Process Observer)</option></select>
   <label>School</label><select id="cs"><option value="">All schools</option>${opts(Object.keys(SCHOOLS),'')}</select>
-  <label class="row"><input type="checkbox" id="cd" style="width:auto"> Only those who completed all tasks</label><button class="btn" id="all"></button><p class="mut" id="prog"></p><div class="scroll" id="ctable"></div>`;
-  let shown=[];
-  const draw=()=>{const t=$('#ct').value,sc=$('#cs').value,only=$('#cd').checked;
-   shown=L.filter(c=>(t==='participation'?c.type===t:c.type!=='participation')&&(!sc||c.school===sc)&&(!only||c.done));
-   $('#all').textContent='Download these '+shown.length+' as one PDF';$('#all').disabled=!shown.length;
-   $('#ctable').innerHTML=`<table><tr><th>Name</th><th>Tasks</th><th>Generated</th><th>Downloads</th><th>Last download</th><th></th></tr>${shown.map((c,i)=>`<tr><td><b>${esc(c.name)}</b><br>${esc(c.school)}${c.type==='participation'?'':'<br>'+CKIND[c.type]}</td><td>${c.noAccount?'No account':c.done?'Complete':'Not yet'}</td><td>${stamp(c.generated)}</td><td>${c.downloads}</td><td>${stamp(c.last)}</td><td><button class="btn sm alt" data-one="${i}">PDF</button></td></tr>`).join('')}</table>`;
-   $$('[data-one]',$('#ctable')).forEach(b=>b.onclick=()=>run(b,async()=>{const c=shown[b.dataset.one];await pdfOf([c],CKIND[c.type]+' '+c.name+'.pdf')}))};
-  $('#ct').onchange=$('#cs').onchange=$('#cd').onchange=draw;draw();
-  $('#all').onclick=e=>run(e.target,async()=>{await pdfOf(shown,'Project BIGKIS '+$('#ct').value+' certificates.pdf',m=>$('#prog').textContent=m);$('#prog').textContent='Downloaded.'});
- });
+  <div id="only"><label class="row"><input type="checkbox" id="cd" style="width:auto" checked> Only those who completed all tasks (recommended)</label></div>
+  <p class="mut" id="note"></p><button class="btn" id="all"></button><p class="mut" id="prog"></p><div class="scroll" id="ctable"></div></div>`);
+ let shown=[];
+ const give=async(list,name)=>{
+  const early=list.filter(c=>c.type==='participation'&&!c.done).length;
+  if(early&&!confirm(early+' of these have not completed all tasks. It is recommended to print only completed ones. Continue?'))return;
+  await pdfOf(list,name,m=>$('#prog').textContent=m);
+  await api('certLog',{items:list.map(c=>({key:c.key,type:c.type}))});
+  await load();draw();$('#prog').textContent='Downloaded.';
+ };
+ const draw=()=>{
+  const part=$('#ct').value==='participation',sc=$('#cs').value,only=part&&$('#cd').checked;
+  const group=L.filter(c=>(part?c.type==='participation':c.type!=='participation')&&(!sc||c.school===sc));
+  shown=group.filter(c=>!only||c.done);
+  $('#only').hidden=!part;
+  $('#note').textContent=part?group.filter(c=>c.done).length+' of '+group.length+' have completed all tasks. Untick the box to see what the others still lack.':'These can be generated and printed right away.';
+  $('#all').textContent='Download these '+shown.length+' as one PDF';$('#all').disabled=!shown.length;
+  $('#ctable').innerHTML=`<table><tr><th>Name</th><th>Tasks</th><th>Downloads</th><th>Last download</th><th></th></tr>${shown.map((c,i)=>`<tr><td><b>${esc(c.name)}</b><br>${esc(c.school)}${part?'':'<br>'+CKIND[c.type]}</td><td>${c.noAccount?'No account':c.done?'&#9989; Complete':'Missing: '+c.lacking.map(k=>SHORT[k]).join(', ')}</td><td>${c.downloads}</td><td>${stamp(c.last)}${c.by?'<br>by '+esc(c.by):''}</td><td><button class="btn sm alt" data-one="${i}">PDF</button></td></tr>`).join('')}</table>`;
+  $$('[data-one]',$('#ctable')).forEach(b=>b.onclick=()=>run(b,async()=>{const c=shown[b.dataset.one];await give([c],CKIND[c.type]+' '+c.name+'.pdf')}));
+ };
+ $('#ct').onchange=$('#cs').onchange=$('#cd').onchange=draw;draw();
+ $('#all').onclick=e=>run(e.target,()=>give(shown,'Project BIGKIS '+$('#ct').value+' certificates.pdf'));
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 route();

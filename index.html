@@ -39,7 +39,7 @@ textarea{min-height:110px;resize:vertical}
 .btn.alt{background:#e6e9f0;color:var(--navy)}.btn.sm{padding:5px 10px;font-size:14px}.btn:disabled{opacity:.5}
 .mut{color:var(--mut);font-size:14px}
 .dict{border-left:5px solid var(--gold)}.dict p{margin:2px 0}.dict b{font-size:19px}
-.pic{display:flex;flex-direction:column;gap:4px}.pic .btn{text-align:center;text-decoration:none;margin:0}
+.pic[hidden]{display:none}.pic{display:flex;flex-direction:column;gap:4px}.pic .btn{text-align:center;text-decoration:none;margin:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .tile{display:block;border:2px solid var(--navy);border-radius:12px;padding:18px;background:#fff;text-decoration:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .tag{display:inline-block;font-size:12px;border-radius:20px;padding:2px 10px;background:#e6e9f0;margin-left:6px}
@@ -104,7 +104,7 @@ th,td{border:1px solid #aab3c4;padding:5px 6px;text-align:left;vertical-align:to
  <div id="clock"></div>
 </header>
 <div id="wrap"><nav></nav><main></main></div>
-<footer>Project BIGKIS, Cluster 4 &nbsp;|&nbsp; Developed by Mark Jumil T. Padilla, School Head &nbsp;|&nbsp; Version 1.1 &nbsp;|&nbsp; Latest update: December 14, 2026</footer>
+<footer>Project BIGKIS, Cluster 4 &nbsp;|&nbsp; Developed by Mark Jumil T. Padilla, School Head &nbsp;|&nbsp; Version 1.2 &nbsp;|&nbsp; Latest update: December 14, 2026</footer>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -135,11 +135,21 @@ let PRE = '', S = store.get('bigkis') || null, FEED = null, insetOpen = true, ti
 const main = $('main'), nav = $('nav');
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.t);t.t=setTimeout(()=>t.style.display='none',3500)}
+const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+const SAFE=['me','feed','login','saveDraft','report'];
 async function api(action, body = {}){
  if(!API_URL) throw new Error('This site is not yet connected to its Google Sheet.');
  let r;
- try{ r = await (await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token:S&&S.token,...body})})).json(); }
- catch(e){ throw new Error('No connection. Please check your internet and try again.'); }
+ for(let n=0;;n++){
+  let lost=false;
+  try{ r = await (await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token:S&&S.token,...body})})).json(); }
+  catch(e){ lost=true; }
+  const busy=r&&!r.ok&&(r.error==='BUSY'||/too many|simultaneous/i.test(r.error));
+  if(n<3&&(busy||(lost&&SAFE.includes(action)))){ r=null; await pause(1500*(n+1)+Math.random()*1500); continue; }
+  if(lost) throw new Error('No connection. Please check your internet and try again.');
+  if(busy) throw new Error('Many are using the site right now. Please try again in a moment.');
+  break;
+ }
  if(!r.ok){ if(r.error==='SIGNIN'){setS(null);location.hash='#signin';route();throw new Error('Please sign in again.')} throw new Error(r.error); }
  return r.data;
 }
@@ -203,7 +213,7 @@ function register(){
  <label>School</label><select name="school" required>${pick(Object.keys(SCHOOLS),'Choose your school')}</select>
  <label>Position</label><select name="position" required>${pick(POSITIONS,'Choose your position')}</select>
  <label>Grade level assigned, if any</label><select name="grade">${opts(GRADES,'None')}</select>
- <label>Sex</label><select name="sex" required>${pick(['Female','Male'],'Choose')}</select><label>Age</label><input name="age" inputmode="numeric" required>
+ <label>Sex</label><select name="sex" required>${pick(['Female','Male'],'Choose')}</select><label>Age</label><input name="age" type="number" min="18" max="75" required>
  <button class="btn">Register</button></form>`);
  $('form',main).onsubmit=e=>{e.preventDefault();const p=Object.fromEntries(new FormData(e.target));run($('button',main),async()=>{const r=await api('register',{profile:p,token:null});
   html(`<div class="card"><h1>&#9989; You are registered</h1><p>Welcome, <b>${esc(r.name)}</b>.</p><p>Sign in with <b>${esc(r.email)}</b> and the password <b>2026</b>. You will then set your own PIN.</p><button class="btn" id="go">Sign in now</button></div>`);
@@ -231,7 +241,7 @@ function profile(){
  <label>School</label><select name="school">${opts(Object.keys(SCHOOLS),u.school)}</select>
  <label>Grade level assigned, if any</label><select name="grade">${opts(GRADES,u.grade)}</select>
  <label>Sex</label><select name="sex">${opts(['Female','Male'],u.sex)}</select>
- <label>Age</label><input name="age" inputmode="numeric" value="${esc(u.age)}">
+ <label>Age</label><input name="age" type="number" min="18" max="75" value="${esc(u.age)}">
  <button class="btn">Save profile</button></form>`);
  $('form',main).onsubmit=e=>{e.preventDefault();const p=Object.fromEntries(new FormData(e.target));run($('button',main),async()=>{setS(await api('saveProfile',{profile:p}));toast('Profile saved.')})};
 }
@@ -273,7 +283,7 @@ function form(d){
  <button class="btn alt" id="save">Save draft</button><button class="btn" id="send">Submit</button><p class="mut" id="state"></p>`);
 
  let dirty=false;
- const keep=()=>{store.set(key(d),{data,flags});dirty=true;clearTimeout(timer);timer=setTimeout(sync,4000)};
+ const keep=()=>{store.set(key(d),{data,flags});dirty=true;clearTimeout(timer);timer=setTimeout(sync,20000)};
  async function sync(){if(!dirty)return;dirty=false;try{await api('saveDraft',{day:d,data,flags});if($('#state'))$('#state').textContent='Draft saved online.'}catch(e){dirty=true;if($('#state'))$('#state').textContent='Draft saved on this device. '+e.message}}
  const flag=(k,t)=>{flags[k]=flags[k]||{};flags[k][t]=(flags[k][t]||0)+1;keep()};
  $('#ok').onchange=e=>{data.consent=e.target.checked;keep()};
@@ -307,10 +317,10 @@ const when=s=>new Date(s).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'
 const R={like:'&#128077;',love:'&#10084;&#65039;',clap:'&#128079;',wow:'&#128558;'};
 async function wall(composer,one){
  const here=location.hash;
- html(`${composer||one?'':hero()}${composer?`<h1>INSET Moments</h1><form class="card"><h2>Share your pictures ${S.posted?'':'<span class="tag warn">Required</span>'}</h2><label for="ph">Pictures (up to 4)</label><input id="ph" type="file" accept="image/*,.heic,.heif" multiple><div class="pics" id="pre"></div><label for="cap">Caption</label><textarea id="cap" maxlength="2000" placeholder="What happened in this moment?"></textarea><button class="btn">Post</button></form>`:`<h1>${one?'Shared post':'Cluster 4 Home Wall'}</h1>${S?'':'<p class="mut">You can view as a guest. <a href="#signin">Sign in</a> to react, comment, or post.</p>'}`}<div id="feed"><p>Loading...</p></div>`);
+ html(`${composer||one?'':hero()}${composer?`<h1>INSET Moments</h1><form class="card"><h2>Share your pictures ${S.posted?'':'<span class="tag warn">Required</span>'}</h2><label for="ph">Pictures (up to 25)</label><input id="ph" type="file" accept="image/*,.heic,.heif" multiple><div class="pics" id="pre"></div><label for="cap">Caption</label><textarea id="cap" maxlength="2000" placeholder="What happened in this moment?"></textarea><button class="btn">Post</button></form>`:`<h1>${one?'Shared post':'Cluster 4 Home Wall'}</h1>${S?'':'<p class="mut">You can view as a guest. <a href="#signin">Sign in</a> to react, comment, or post.</p>'}`}<div id="feed"><p>Loading...</p></div>`);
  if(composer){
   let pics=[];
-  $('#ph').onchange=e=>{const all=[...e.target.files];pics=all.slice(0,4).filter(f=>typeOf(f)&&f.size<=20*1048576);if(pics.length<Math.min(all.length,4))toast('Some files were skipped. Use photos up to 20 MB each.');else if(all.length>4)toast('Only the first 4 pictures will be posted.');$('#pre').innerHTML=pics.map(f=>`<img src="${URL.createObjectURL(f)}" alt="${esc(f.name)}">`).join('')};
+  $('#ph').onchange=e=>{const all=[...e.target.files];pics=all.slice(0,25).filter(f=>typeOf(f)&&f.size<=20*1048576);if(pics.length<Math.min(all.length,25))toast('Some files were skipped. Use photos up to 20 MB each.');else if(all.length>25)toast('Only the first 25 pictures will be posted.');$('#pre').innerHTML=pics.map(f=>`<img src="${URL.createObjectURL(f)}" alt="${esc(f.name)}">`).join('')};
   $('form',main).onsubmit=e=>{e.preventDefault();if(!pics.length)return toast('Add at least one picture.');if(!$('#cap').value.trim())return toast('Write a caption.');run($('form .btn',main),async()=>{const ids=[];for(const [n,f] of pics.entries()){$('form .btn',main).textContent='Uploading photo '+(n+1)+' of '+pics.length+'...';f.id_||(f.id_=await api('upload',{type:typeOf(f),data:(await b64(f)).split(',')[1]}));ids.push(f.id_)}await api('post',{photos:ids,caption:$('#cap').value});S.posted=true;store.set('bigkis',S);toast('Posted!');wall(true)})};
  }
  if(!composer&&!one)play();
@@ -318,7 +328,8 @@ async function wall(composer,one){
   if(location.hash!==here)return;
   const list=one?FEED.filter(p=>p.id===one):FEED;
   $('#feed').innerHTML=list.length?list.map(p=>`<article class="card" data-id="${p.id}"><div class="row"><b>${esc(p.author.name)}</b><span class="mut">${esc(p.author.school)}, ${when(p.created)}</span></div>
-   <p style="white-space:pre-wrap;margin:8px 0">${esc(p.caption)}</p><div class="pics">${p.photos.map(i=>`<div class="pic"><a href="${img(i,4096)}" target="_blank" rel="noopener"><img loading="lazy" src="${img(i)}" alt="Photo posted by ${esc(p.author.name)}"></a>${S?`<a class="btn alt sm" href="${original(i)}" target="_blank" rel="noopener">&#11015; Download</a>`:''}</div>`).join('')}</div>
+   <p style="white-space:pre-wrap;margin:8px 0">${esc(p.caption)}</p><div class="pics">${p.photos.map((i,n)=>`<div class="pic" ${n>3?'hidden':''}><a href="${img(i,4096)}" target="_blank" rel="noopener"><img loading="lazy" src="${img(i)}" alt="Photo posted by ${esc(p.author.name)}"></a>${S?`<a class="btn alt sm" href="${original(i)}" target="_blank" rel="noopener">&#11015; Download</a>`:''}</div>`).join('')}</div>
+   ${p.photos.length>4?`<button class="btn alt sm" data-more>See all ${p.photos.length} photos</button>`:''}
    <div class="row">${Object.entries(R).map(([k,v])=>S?`<button class="btn sm ${p.mine===k?'':'alt'}" data-r="${k}" aria-label="${k}">${v} ${p.counts[k]||''}</button>`:p.counts[k]?`<span>${v} ${p.counts[k]}</span>`:'').join('')}<button class="btn alt sm" data-share>&#8599; Share</button>${p.can?'<button class="btn alt sm" data-del="post">Delete</button>':''}</div>
    ${p.comments.map(c=>`<div class="cm"><b>${esc(c.author.name)}</b> <span class="mut">${when(c.created)}</span><div style="white-space:pre-wrap">${esc(c.text)}</div>${c.can?`<button class="btn alt sm" data-del="comment" data-c="${c.id}">Delete</button>`:''}</div>`).join('')}
    ${S?'<form class="row" style="margin-top:8px"><input style="flex:1" maxlength="1000" placeholder="Write a comment" aria-label="Write a comment"><button class="btn sm">Send</button></form>':''}</article>`).join(''):'<div class="card">No posts yet. Be the first to share!</div>';
@@ -327,6 +338,7 @@ async function wall(composer,one){
    const act=(btn,action,body)=>run(btn,async()=>{await api(action,body);FEED=await api('feed');draw()});
    $$('[data-r]',a).forEach(b=>b.onclick=()=>act(b,'react',{post:id,type:b.dataset.r}));
    $$('[data-del]',a).forEach(b=>b.onclick=()=>confirm('Delete this?')&&act(b,'remove',{kind:b.dataset.del,id:b.dataset.c||id}));
+   const more=$('[data-more]',a);if(more)more.onclick=()=>{$$('.pic',a).forEach(x=>x.hidden=false);more.remove()};
    $('[data-share]',a).onclick=async()=>{const url=location.href.split('#')[0]+'#post/'+id;try{if(navigator.share)await navigator.share({title:'Project BIGKIS',url});else{await navigator.clipboard.writeText(url);toast('Link copied.')}}catch(e){if(e.name!=='AbortError')prompt('Copy this link:',url)}};
    const f=$('form',a);if(f)f.onsubmit=e=>{e.preventDefault();const v=$('input',f).value.trim();if(v)act($('button',f),'comment',{post:id,text:v})};
   });

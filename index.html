@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project BIGKIS</title>
+<meta name="theme-color" content="#10233f">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#10233f;--gold:#f4b400;--bg:#f2f4f8;--line:#dbe0ea;--mut:#5d6b82}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.45 system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:#182235;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+header,footer{flex:none;background:var(--navy);color:#fff}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:4px solid var(--gold)}
+header img{width:42px;height:42px}
+header b{font-size:18px;display:block;line-height:1.1}
+header small{font-size:12px;opacity:.8}
+#clock{margin-left:auto;text-align:right;font-size:12px;white-space:nowrap}
+#clock b{font-size:15px}
+footer{font-size:12px;text-align:center;padding:6px 8px}
+#wrap{flex:1;display:flex;min-height:0;position:relative}
+nav{width:250px;flex:none;background:#fff;border-right:1px solid var(--line);padding:10px;overflow:auto}
+nav a,nav button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:none;color:inherit;text-decoration:none;font:inherit;cursor:pointer}
+nav .on{background:#e8eefc;font-weight:700}
+nav .sub a{padding-left:28px}
+main{flex:1;overflow:auto;padding:16px}
+.box{max-width:780px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h1{font-size:21px;margin:0 0 12px}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:12px 0 6px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #b9c2d3;border-radius:8px;background:#fff;color:inherit}
+textarea{min-height:110px;resize:vertical}
+.btn{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:8px;background:var(--navy);color:#fff;cursor:pointer;margin:6px 6px 0 0}
+.btn.alt{background:#e6e9f0;color:var(--navy)}.btn.sm{padding:5px 10px;font-size:14px}.btn:disabled{opacity:.5}
+.mut{color:var(--mut);font-size:14px}
+.dict{border-left:5px solid var(--gold)}.dict p{margin:2px 0}.dict b{font-size:19px}
+.pic{display:flex;flex-direction:column;gap:4px}.pic .btn{text-align:center;text-decoration:none;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tile{display:block;border:2px solid var(--navy);border-radius:12px;padding:18px;background:#fff;text-decoration:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.tag{display:inline-block;font-size:12px;border-radius:20px;padding:2px 10px;background:#e6e9f0;margin-left:6px}
+.tag.ok{background:#d7f0dd;color:#11632a}.tag.warn{background:#fdecc8;color:#7a4d00}.tag.bad{background:#fbdcd9;color:#98180d}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.item.miss{background:#fdecea}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.scale label{position:relative;margin:0;font-weight:400;text-align:center;border:1px solid #b9c2d3;border-radius:8px;padding:6px 2px;font-size:12px;cursor:pointer}
+.scale label b{display:block;font-size:17px}
+.scale input{position:absolute;opacity:0;width:1px;height:1px}
+.scale label:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
+.scale label:has(input:focus-visible){outline:3px solid var(--gold)}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px;margin:8px 0}
+.pics img{width:100%;height:100%;max-height:420px;object-fit:cover;border-radius:8px;background:#e6e9f0}
+.cm{background:#f2f4f8;border-radius:12px;padding:8px 12px;margin-top:6px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+th,td{border:1px solid #aab3c4;padding:5px 6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;max-width:90%;z-index:9;display:none}
+#menu{display:none;background:none;border:0;color:#fff;font-size:24px;padding:0 4px;cursor:pointer}
+@media(max-width:760px){
+ #menu{display:block}
+ nav{position:absolute;z-index:5;top:0;bottom:0;left:0;display:none;box-shadow:4px 0 20px #0004}
+ nav.open{display:block}
+ header small{display:none}header b{font-size:15px}
+ main{padding:10px}
+}
+@media print{
+ body{display:block;height:auto;overflow:visible;background:#fff}
+ header,footer,nav,.noprint,#toast{display:none!important}
+ #wrap,main{display:block;overflow:visible;padding:0}
+ .box{max-width:none}.card{border:0;padding:0}
+ tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+ <button id="menu" aria-label="Menu">&#9776;</button>
+ <img src="logo.png" alt="">
+ <div><b>Project BIGKIS</b><small>Cluster 4, Imelda District</small></div>
+ <div id="clock"></div>
+</header>
+<div id="wrap"><nav></nav><main></main></div>
+<footer>Project BIGKIS, Cluster 4 &nbsp;|&nbsp; Developed by Mark Jumil T. Padilla, School Head &nbsp;|&nbsp; Version 1.0 &nbsp;|&nbsp; Latest update: December 14, 2026</footer>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const API_URL = ''; /* Web app URL goes here */
+
+const SCHOOLS = {'Baluyan ES':'125592','Canaan ES':'125594','Dumpok ES':'125595','Guintolan ES':'125760','Lower Baluran ES':'125601','New Guintolan PS':'196503'};
+const POSITIONS = ['Teacher I','Teacher II','Teacher III','Teacher IV','Teacher V','Teacher VI','Teacher VII','Master Teacher I','Master Teacher II','Master Teacher III','Master Teacher IV','Master Teacher V','School Principal I','School Principal II','School Principal III','School Principal IV','Head Teacher I','Head Teacher II','Head Teacher III','Head Teacher IV','Head Teacher V','School Head','Teacher in Charge','AO I','AO II','AO III','AO IV'];
+const GRADES = ['None','Kindergarten','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Multigrade'];
+const Q = {
+ f:['My learning was enhanced by the knowledge of the resource person or subject matter expert.','My learnings from this session prepared me for learning applications in my workplace.','The expertise of the resource person guided me to better understand the session\'s topics.','The resource person appropriately adjusted the content, methodology, and schedule to address my learning needs.','The resource person checked my understanding on the topic and processed my responses.','My learning environment was established and maintained positively by the resource person.','The resource person used recognized best learning practices such as motivational or mood setting activities to better prepare me for the session.','I actively participated in the session and was engaged in meaningful discussions and activities.','I was encouraged by the resource person to be actively engaged in the session.'],
+ pm:['The program started and ended on time.','The information and instructions given throughout the program were clear and easy to follow.','The organization of the program was logical.','The time allotted for the session was sufficient.','Adequate session breaks (morning, lunch, and afternoon) were given.','The program was structured properly.','Socially inclusive, gender sensitive, and nondiscriminatory language was always used.','The program was managed efficiently.','The PMT is responsive to the needs of the participants.'],
+ vm:['The venue is well lighted and well ventilated.','The venue has sufficient space for program activities.','The venue has adequate soundproofing.','The venue is clean and has accessible comfort rooms.','The venue has a strong and reliable internet connection working during the program.','Meals were of satisfactory quality and varied.','Meals were nutritious.','Meals were of satisfactory quantity.','Meals were generally healthy.','Meals and snacks are served on time.','Food attendants are accommodating.'],
+ lm:['I was able to understand the learning objectives and connect them to my learning area or grade level.','I was able to achieve the learning objectives through the outputs of the program.','I find the objectives of every session relevant to my training needs.','I find the learning resource materials useful and relevant to the program.','I will be able to use the learning resource materials in my workplace application.','I find the learning resource materials appropriate and contextualized.','I find the learning resource materials essential to my learning area or grade level.','I find the content and activities relevant to my professional development needs.','The program\'s content and activities helped me achieve the program\'s objectives.','I gained valuable insights during the program that I can apply in my workplace.','I find the content of the training relevant to the curriculum.']
+};
+const GROUPS = [['pm','Program Management'],['vm','Venue and Meals'],['lm','Learning Management']];
+const TEXTS = [
+ [17,'What important insights have you learned about the topics?','Suggested: I learned that ... (use your own words). Type N/A if none.',['N/A']],
+ [18,'How will your learnings from the training impact your work?','Suggested: It will help me improve ... in my class or office. Type N/A if none.',['N/A']],
+ [19,'What went well?','Suggested: The discussions and activities were ... Type N/A if none.',['N/A']],
+ [20,'What went wrong?','Suggested: Nothing, or N/A.',['Nothing','N/A']]];
+const DAYS = {'1':'Day 1, December 14, 2026','2':'Day 2, December 15, 2026'};
+const PRIVACY = 'The Department of Education (DepEd) is bound by law under the Data Privacy Act of 2012 (RA 10173). Your attendance to this professional development program aims to develop your skills in performing your tasks by virtue of your employment or affiliation with DepEd. By ticking the box below and submitting, you agree to the following: 1) You express your consent for and authorize DepEd, through the National Educators Academy of the Philippines, Quality Assurance Division (NEAP QAD), to collect, process, and keep your personal information for lawful purposes related to the conduct of this professional development program; 2) DepEd, through NEAP QAD, cannot disclose your personal information to any third parties without your explicit permission; 3) NEAP QAD may record the responses for program monitoring and evaluation. You certify that you agree with the above information and are well informed of the purposes of this endeavor.';
+
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S = store.get('bigkis') || null, FEED = null, insetOpen = true, timer = null;
+const main = $('main'), nav = $('nav');
+
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.t);t.t=setTimeout(()=>t.style.display='none',3500)}
+async function api(action, body = {}){
+ if(!API_URL) throw new Error('This site is not yet connected to its Google Sheet.');
+ let r;
+ try{ r = await (await fetch(API_URL,{method:'POST',body:JSON.stringify({action,token:S&&S.token,...body})})).json(); }
+ catch(e){ throw new Error('No connection. Please check your internet and try again.'); }
+ if(!r.ok){ if(r.error==='SIGNIN'){setS(null);location.hash='#signin';route();throw new Error('Please sign in again.')} throw new Error(r.error); }
+ return r.data;
+}
+function setS(v){S=v;store.set('bigkis',v);FEED=null}
+async function run(btn, fn){if(btn)btn.disabled=true;try{await fn()}catch(e){toast(e.message)}finally{if(btn)btn.disabled=false}}
+
+setInterval(clock,1000);clock();
+function clock(){const d=new Date(),o={timeZone:'Asia/Manila'};$('#clock').innerHTML='<b>'+d.toLocaleTimeString('en-PH',{...o,hour:'numeric',minute:'2-digit',second:'2-digit'})+'</b><br>'+d.toLocaleDateString('en-PH',{...o,weekday:'short',month:'short',day:'numeric',year:'numeric'})}
+
+$('#menu').onclick=()=>nav.classList.toggle('open');
+window.addEventListener('hashchange',route);
+
+function drawNav(page){
+ const a=(h,t)=>`<a href="#${h}" class="${page===h?'on':''}">${t}</a>`;
+ let h=a('home','&#127968; Home Wall');
+ if(S){
+  h+=a('profile','&#128100; Profile');
+  h+=`<button id="inset" class="${page==='inset'?'on':''}" aria-expanded="${insetOpen}">&#128218; Term 2: End of Term INSET 2026 ${insetOpen?'&#9662;':'&#9656;'}</button>`;
+  if(insetOpen) h+='<div class="sub">'+a('qame','&#128221; QAME')+a('moments','&#128248; INSET Moments')+'</div>';
+  if(S.user.role!=='Teacher') h+=a('reports','&#128424; QAME Results');
+  if(S.user.role==='Admin') h+=a('admin','&#128273; Admin');
+  h+='<button id="out">&#128682; Sign out</button>';
+ } else h+=a('signin','&#128273; Sign in');
+ nav.innerHTML=h;
+ if($('#inset'))$('#inset').onclick=()=>{insetOpen=page==='inset'?!insetOpen:true;if(page==='inset')drawNav(page);else location.hash='#inset'};
+ if($('#out'))$('#out').onclick=()=>{setS(null);location.hash='#home';route()};
+ $$('a',nav).forEach(x=>x.onclick=()=>nav.classList.remove('open'));
+}
+function route(){
+ clearTimeout(timer);
+ let [page,arg]=(location.hash.slice(1)||'home').split('/');
+ if(!S && page!=='home' && page!=='post') page='signin';
+ if(S && S.user.must==='Yes' && page!=='home') page='newpin';
+ if(S && page==='signin') page='profile';
+ drawNav(page);main.scrollTop=0;
+ ({home:()=>wall(false),post:()=>wall(false,arg),signin,newpin,profile,inset,qame:()=>arg?form(arg):days(),moments:()=>wall(true),reports,admin}[page]||(()=>wall(false)))();
+}
+const html = h => main.innerHTML='<div class="box">'+h+'</div>';
+const ABOUT='<div class="card dict"><p><b>bigkis</b> <i>(pangngalan)</i>: a bundle tied together, a bond of unity</p><p><b>magbigkis</b> <i>(pandiwa)</i>: to bind together, to unite</p><h2 style="margin-top:10px">Project BIGKIS</h2><p>Bringing Instructional Growth through Knowledge, Involvement, and Sharing</p><p class="mut">Cluster 4, Imelda District</p></div>';
+
+function signin(){
+ html(ABOUT+`<form class="card"><h1>Sign in</h1><label for="em">DepEd email</label><input id="em" type="email" autocomplete="username" required placeholder="name@deped.gov.ph">
+ <label for="pw">Password or PIN</label><input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
+ <p class="mut">First time? Your password is 2026. You will then set your own PIN.</p><button class="btn">Sign in</button></form>`);
+ $('form',main).onsubmit=e=>{e.preventDefault();run($('button',main),async()=>{setS(await api('login',{email:$('#em').value,pin:$('#pw').value,token:null}));location.hash=S.posted?'#profile':'#inset';route();if(!S.posted&&S.user.must!=='Yes')toast('Reminder: please post your pictures in INSET Moments.')})};
+}
+function newpin(){
+ html(`<form class="card"><h1>Set your new PIN</h1><p class="mut">Use 4 to 8 numbers. Do not use your ATM PIN, because the administrator can see this PIN.</p>
+ <label for="p1">New PIN</label><input id="p1" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required>
+ <label for="p2">Type it again</label><input id="p2" type="password" inputmode="numeric" required><button class="btn">Save PIN</button></form>`);
+ $('form',main).onsubmit=e=>{e.preventDefault();if($('#p1').value!==$('#p2').value)return toast('The two PINs do not match.');run($('button',main),async()=>{setS(await api('changePin',{pin:$('#p1').value}));toast('PIN saved. Please check your profile.');location.hash='#profile';route()})};
+}
+const opts=(list,v)=>(v&&!list.includes(v)?[v,...list]:list).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+function profile(){
+ const u=S.user;
+ html(`<form class="card"><h1>My Profile</h1><p class="mut">${esc(u.email)}</p>
+ <label>Complete name</label><input name="name" value="${esc(u.name)}" required>
+ <label>Position</label><select name="position">${opts(POSITIONS,u.position)}</select>
+ <label>School</label><select name="school">${opts(Object.keys(SCHOOLS),u.school)}</select>
+ <label>Grade level assigned, if any</label><select name="grade">${opts(GRADES,u.grade)}</select>
+ <label>Sex</label><select name="sex">${opts(['Female','Male'],u.sex)}</select>
+ <label>Age</label><input name="age" inputmode="numeric" value="${esc(u.age)}">
+ <button class="btn">Save profile</button></form>`);
+ $('form',main).onsubmit=e=>{e.preventDefault();const p=Object.fromEntries(new FormData(e.target));run($('button',main),async()=>{setS(await api('saveProfile',{profile:p}));toast('Profile saved.')})};
+}
+function inset(){
+ html(`<h1>Term 2: End of Term INSET 2026</h1><p class="mut">December 14 to 15, 2026. Choose one.</p><div class="tiles">
+ <a class="tile" href="#qame"><h2>&#9744; QAME</h2>Evaluate Day 1 or Day 2</a>
+ <a class="tile" href="#moments"><h2>${S.posted?'&#9745;':'&#9744;'} INSET Moments</h2>${S.posted?'You have posted. Add more any time.':'Required: post your pictures with a caption'}</a></div>`);
+}
+async function days(){
+ html('<p>Loading...</p>');
+ try{setS(await api('me'))}catch(e){toast(e.message)}
+ if(!S||!location.hash.startsWith('#qame'))return;
+ html('<h1>QAME</h1><p class="mut">Select the day you are evaluating.</p>'+Object.keys(DAYS).map(d=>{
+  const r=S.responses[d]||{},done=r.state==='submitted';
+  const tag=done?'<span class="tag ok">Submitted</span>':r.state==='reopened'?'<span class="tag warn">Open for editing</span>':r.state==='draft'||store.get(key(d))?'<span class="tag warn">Draft saved</span>':'<span class="tag">Not yet answered</span>';
+  return `<div class="card"><h2>${DAYS[d]} ${tag}</h2>`+(done?(r.request?'<p class="mut">Edit request sent. Please wait for approval.</p>':`<p class="mut">Your response is locked.</p><button class="btn alt" data-req="${d}">Request edit</button>`):`<a class="btn" style="display:inline-block;text-decoration:none" href="#qame/${d}">${r.state?'Continue':'Open form'}</a>`)+'</div>';
+ }).join(''));
+ $$('[data-req]',main).forEach(b=>b.onclick=()=>{const note=prompt('Why do you need to edit?');if(note===null)return;run(b,async()=>{setS(await api('requestEdit',{day:b.dataset.req,note}));days()})});
+}
+const key=d=>'bigkis_draft_'+S.user.email+'_'+d;
+
+function scale(k,v){return '<div class="scale">'+[[4,'Strongly Agree'],[3,'Agree'],[2,'Disagree'],[1,'Strongly Disagree']].map(([n,t])=>`<label><input type="radio" name="${k}" value="${n}" ${v===n?'checked':''}><b>${n}</b>${t}</label>`).join('')+'</div>'}
+function form(d){
+ const r=S.responses[d]||{};
+ if(!DAYS[d]||r.state==='submitted'){location.hash='#qame';return}
+ const local=store.get(key(d));
+ const data=(local&&local.data)||r.data||{consent:false,ratings:{},text:{}};
+ const flags=(local&&local.flags)||r.flags||{};
+ const u=S.user;
+ const block=(prefix,list)=>list.map((q,i)=>`<div class="item" data-k="${prefix}_${i}">${i+1}. ${q}${scale(prefix+'_'+i,data.ratings[prefix+'_'+i])}</div>`).join('');
+ html(`<h1>QAME, ${DAYS[d]}</h1>
+ <div class="card"><h2>Privacy Statement</h2><p class="mut">${PRIVACY}</p><label class="row"><input type="checkbox" id="ok" style="width:auto" ${data.consent?'checked':''}> Yes, I agree.</label></div>
+ <div class="card"><h2>Basic Information</h2><p>${[['School',u.school],['School ID',SCHOOLS[u.school]],['Complete name',u.name],['Sex',u.sex],['Age',u.age],['Position',u.position]].map(x=>'<b>'+x[0]+':</b> '+esc(x[1])).join('<br>')}</p><p class="mut">Filled from your profile. <a href="#profile">Edit profile</a></p></div>
+ <p class="mut">4 Strongly Agree, 3 Agree, 2 Disagree, 1 Strongly Disagree</p>
+ ${S.fac[d].map(f=>`<div class="card"><h2>${esc(f.who)}, ${esc(f.title)}</h2><p class="mut">${esc(f.session)}</p>${block('f'+f.i,Q.f)}</div>`).join('')}
+ ${GROUPS.map(g=>`<div class="card"><h2>${g[1]}</h2>${block(g[0],Q[g[0]])}</div>`).join('')}
+ <div class="card"><h2>Concluding Remarks</h2><p class="mut">Type your own answers. Copy and paste is turned off, and attempts are recorded for the administrator.</p>
+ ${TEXTS.map(([n,q,ph,chips])=>`<div class="item" data-k="q${n}"><label for="q${n}">${n}. ${q}</label><textarea id="q${n}" maxlength="3000" placeholder="${ph}" autocomplete="off">${esc(data.text['q'+n])}</textarea>${chips.map(c=>`<button type="button" class="btn alt sm" data-fill="q${n}">${c}</button>`).join('')}</div>`).join('')}</div>
+ <button class="btn alt" id="save">Save draft</button><button class="btn" id="send">Submit</button><p class="mut" id="state">Your answers are saved as a draft while you work.</p>`);
+
+ let dirty=false;
+ const keep=()=>{store.set(key(d),{data,flags});dirty=true;clearTimeout(timer);timer=setTimeout(sync,4000)};
+ async function sync(){if(!dirty)return;dirty=false;try{await api('saveDraft',{day:d,data,flags});if($('#state'))$('#state').textContent='Draft saved online.'}catch(e){dirty=true;if($('#state'))$('#state').textContent='Draft saved on this device. '+e.message}}
+ const flag=(k,t)=>{flags[k]=flags[k]||{};flags[k][t]=(flags[k][t]||0)+1;keep()};
+ $('#ok').onchange=e=>{data.consent=e.target.checked;keep()};
+ $$('input[type=radio]',main).forEach(x=>x.onchange=()=>{data.ratings[x.name]=+x.value;x.closest('.item').classList.remove('miss');keep()});
+ $$('textarea',main).forEach(t=>{
+  let prev=t.value,warned=0;
+  const block=(e,count)=>{e.preventDefault();if(count&&Date.now()-warned>300){warned=Date.now();flag(t.id,'blocked');toast('Copy and paste is not allowed. Please type your answer.')}};
+  t.addEventListener('paste',e=>block(e,true));
+  t.addEventListener('drop',e=>block(e,true));
+  ['copy','cut','contextmenu','dragstart'].forEach(n=>t.addEventListener(n,e=>e.preventDefault()));
+  t.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(((e.ctrlKey||e.metaKey)&&k==='v')||(e.shiftKey&&k==='insert'))block(e,true);else if((e.ctrlKey||e.metaKey)&&(k==='c'||k==='x'))e.preventDefault()});
+  t.addEventListener('beforeinput',e=>{if(/^insertFrom(Paste|Drop|Yank)/.test(e.inputType))block(e,true)});
+  t.addEventListener('input',()=>{ if(t.value.length-prev.length>25)flag(t.id,'possible'); prev=t.value;data.text[t.id]=t.value;t.closest('.item').classList.remove('miss');keep()});
+  t.fill=v=>{t.value=prev=v;data.text[t.id]=v;keep()};
+ });
+ $$('[data-fill]',main).forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.fill);if(!t.value.trim()||['N/A','Nothing'].includes(t.value))t.fill(b.textContent)});
+ $('#save').onclick=e=>run(e.target,async()=>{dirty=true;await sync();toast($('#state').textContent)});
+ $('#send').onclick=e=>{
+  const miss=$$('.item',main).filter(i=>{const k=i.dataset.k;return k[0]==='q'?!(data.text[k]||'').trim():!data.ratings[k]});
+  miss.forEach(i=>i.classList.add('miss'));
+  if(!data.consent)return toast('Please tick the privacy consent.');
+  if(miss.length){miss[0].scrollIntoView({block:'center'});return toast(miss.length+' item(s) still need an answer.')}
+  if(!confirm('Submit now? You cannot change it later unless your edit request is approved.'))return;
+  run(e.target,async()=>{clearTimeout(timer);keep();clearTimeout(timer);setS(await api('submit',{day:d,data,flags}));store.set(key(d),null);toast('Submitted. Thank you!');location.hash='#qame'});
+ };
+}
+
+const img=(id,w=2048)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
+const original=id=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id);
+const when=s=>new Date(s).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const R={like:'&#128077;',love:'&#10084;&#65039;',clap:'&#128079;',wow:'&#128558;'};
+async function wall(composer,one){
+ const here=location.hash;
+ html(`${composer||one?'':ABOUT}${composer?`<h1>INSET Moments</h1><form class="card"><h2>Share your pictures ${S.posted?'':'<span class="tag warn">Required</span>'}</h2><label for="ph">Pictures (up to 4, kept in original quality, 20 MB each)</label><input id="ph" type="file" accept="image/*,.heic,.heif" multiple><div class="pics" id="pre"></div><label for="cap">Caption</label><textarea id="cap" maxlength="2000" placeholder="What happened in this moment?"></textarea><button class="btn">Post</button></form>`:`<h1>${one?'Shared post':'Cluster 4 Home Wall'}</h1>${S?'':'<p class="mut">You can view as a guest. <a href="#signin">Sign in</a> to react, comment, or post.</p>'}`}<div id="feed"><p>Loading...</p></div>`);
+ if(composer){
+  let pics=[];
+  $('#ph').onchange=e=>{const all=[...e.target.files];pics=all.slice(0,4).filter(f=>typeOf(f)&&f.size<=20*1048576);if(pics.length<Math.min(all.length,4))toast('Some files were skipped. Use photos up to 20 MB each.');else if(all.length>4)toast('Only the first 4 pictures will be posted.');$('#pre').innerHTML=pics.map(f=>`<img src="${URL.createObjectURL(f)}" alt="${esc(f.name)}">`).join('')};
+  $('form',main).onsubmit=e=>{e.preventDefault();if(!pics.length)return toast('Add at least one picture.');if(!$('#cap').value.trim())return toast('Write a caption.');run($('form .btn',main),async()=>{const ids=[];for(const [n,f] of pics.entries()){$('form .btn',main).textContent='Uploading photo '+(n+1)+' of '+pics.length+'...';f.id_||(f.id_=await api('upload',{type:typeOf(f),data:(await b64(f)).split(',')[1]}));ids.push(f.id_)}await api('post',{photos:ids,caption:$('#cap').value});S.posted=true;store.set('bigkis',S);toast('Posted!');wall(true)})};
+ }
+ const draw=()=>{
+  if(location.hash!==here)return;
+  const list=one?FEED.filter(p=>p.id===one):FEED;
+  $('#feed').innerHTML=list.length?list.map(p=>`<article class="card" data-id="${p.id}"><div class="row"><b>${esc(p.author.name)}</b><span class="mut">${esc(p.author.school)}, ${when(p.created)}</span></div>
+   <p style="white-space:pre-wrap;margin:8px 0">${esc(p.caption)}</p><div class="pics">${p.photos.map(i=>`<div class="pic"><a href="${img(i,4096)}" target="_blank" rel="noopener"><img loading="lazy" src="${img(i)}" alt="Photo posted by ${esc(p.author.name)}"></a>${S?`<a class="btn alt sm" href="${original(i)}" target="_blank" rel="noopener">&#11015; Download</a>`:''}</div>`).join('')}</div>
+   <div class="row">${Object.entries(R).map(([k,v])=>S?`<button class="btn sm ${p.mine===k?'':'alt'}" data-r="${k}" aria-label="${k}">${v} ${p.counts[k]||''}</button>`:p.counts[k]?`<span>${v} ${p.counts[k]}</span>`:'').join('')}<button class="btn alt sm" data-share>&#8599; Share</button>${p.can?'<button class="btn alt sm" data-del="post">Delete</button>':''}</div>
+   ${p.comments.map(c=>`<div class="cm"><b>${esc(c.author.name)}</b> <span class="mut">${when(c.created)}</span><div style="white-space:pre-wrap">${esc(c.text)}</div>${c.can?`<button class="btn alt sm" data-del="comment" data-c="${c.id}">Delete</button>`:''}</div>`).join('')}
+   ${S?'<form class="row" style="margin-top:8px"><input style="flex:1" maxlength="1000" placeholder="Write a comment" aria-label="Write a comment"><button class="btn sm">Send</button></form>':''}</article>`).join(''):'<div class="card">No posts yet. Be the first to share!</div>';
+  $$('article',main).forEach(a=>{
+   const id=a.dataset.id;
+   const act=(btn,action,body)=>run(btn,async()=>{await api(action,body);FEED=await api('feed');draw()});
+   $$('[data-r]',a).forEach(b=>b.onclick=()=>act(b,'react',{post:id,type:b.dataset.r}));
+   $$('[data-del]',a).forEach(b=>b.onclick=()=>confirm('Delete this?')&&act(b,'remove',{kind:b.dataset.del,id:b.dataset.c||id}));
+   $('[data-share]',a).onclick=async()=>{const url=location.href.split('#')[0]+'#post/'+id;try{if(navigator.share)await navigator.share({title:'Project BIGKIS',url});else{await navigator.clipboard.writeText(url);toast('Link copied.')}}catch(e){if(e.name!=='AbortError')prompt('Copy this link:',url)}};
+   const f=$('form',a);if(f)f.onsubmit=e=>{e.preventDefault();const v=$('input',f).value.trim();if(v)act($('button',f),'comment',{post:id,text:v})};
+  });
+ };
+ if(FEED)draw();
+ try{const fresh=await api('feed');FEED=fresh;if(!main.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')draw()}catch(e){if(!FEED&&$('#feed'))$('#feed').innerHTML='<div class="card">'+esc(e.message)+'</div>'}
+}
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+const TYPES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif'};
+const typeOf=f=>TYPES[f.name.split('.').pop().toLowerCase()]||(Object.values(TYPES).includes(f.type)?f.type:'');
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const desc=m=>m==null?'':m>=3.5?'Strongly Agree':m>=2.5?'Agree':m>=1.5?'Disagree':'Strongly Disagree';
+const num=m=>m==null?'':m.toFixed(2);
+async function reports(){
+ if(S.user.role==='Teacher'){location.hash='#home';return}
+ html('<p>Loading...</p>');
+ let D;try{D=await api('report')}catch(e){return html(esc(e.message))}
+ if(location.hash!=='#reports')return;
+ const admin=S.user.role==='Admin';
+ html(`<h1>QAME Results</h1><div class="card noprint"><label>School</label><select id="sc">${admin?'<option value="">All Cluster 4 schools</option>'+opts(Object.keys(SCHOOLS),''):'<option>'+esc(S.user.school)+'</option>'}</select><label>Day</label><select id="dy">${Object.keys(DAYS).map(d=>`<option value="${d}">${DAYS[d]}</option>`).join('')}</select><button class="btn" onclick="window.print()">Print or save as PDF</button></div><div class="card" id="rep"></div>`);
+ const draw=()=>{
+  const sc=$('#sc').value,d=$('#dy').value;
+  const people=D.people.filter(p=>!sc||p.school===sc), ans=D.answers.filter(a=>a.day===d&&(!sc||a.school===sc));
+  const done=people.filter(p=>p.days[d]==='done'), not=people.filter(p=>p.days[d]!=='done'&&p.status!=='On leave'), leave=people.filter(p=>p.status==='On leave'&&p.days[d]!=='done');
+  const table=(title,prefix,list)=>{const all=[];const rows=list.map((q,i)=>{const v=ans.map(a=>a.ratings[prefix+'_'+i]).filter(Boolean);all.push(...v);const m=avg(v);return `<tr><td>${q}</td>${[4,3,2,1].map(n=>`<td>${v.filter(x=>x===n).length}</td>`).join('')}<td>${num(m)}</td><td>${desc(m)}</td></tr>`}).join('');const m=avg(all);return `<h3>${title}</h3><div class="scroll"><table><tr><th>Indicator</th><th>4</th><th>3</th><th>2</th><th>1</th><th>Mean</th><th>Description</th></tr>${rows}<tr><th colspan="5">Overall mean</th><th>${num(m)}</th><th>${desc(m)}</th></tr></table></div>`};
+  const names=l=>l.length?'<ol>'+l.map(p=>`<li>${esc(p.name)}${sc?'':' ('+esc(p.school)+')'}${p.days[d]==='draft'?' (draft only)':''}</li>`).join('')+'</ol>':'<p>None</p>';
+  $('#rep').innerHTML=`<p style="text-align:center">Republic of the Philippines<br><b>Department of Education</b><br>Region IX, Zamboanga Peninsula<br>Schools Division of Zamboanga Sibugay<br>District of Imelda</p><h2 style="text-align:center">QAME Results, Term 2: End of Term INSET 2026</h2><p style="text-align:center">${esc(sc||'Cluster 4, all schools')}<br>${DAYS[d]}<br>Respondents: ${ans.length}</p>
+  ${D.fac[d].map((f,i)=>table(esc(f.who)+', '+esc(f.session),'f'+i,Q.f)).join('')}${GROUPS.map(g=>table(g[1],g[0],Q[g[0]])).join('')}
+  <h3>Concluding Remarks</h3>${TEXTS.map(([n,q])=>`<p><b>${n}. ${q}</b></p><ul>${ans.map(a=>`<li style="white-space:pre-wrap">${esc(a.text['q'+n])}</li>`).join('')||'<li>No responses yet</li>'}</ul>`).join('')}
+  <h3>Responded (${done.length})</h3>${names(done)}<h3>Not yet responded (${not.length})</h3>${names(not)}${leave.length?'<h3>On leave</h3>'+names(leave):''}
+  <h3>No INSET Moments post yet</h3>${names(people.filter(p=>!p.posted&&p.status!=='On leave').map(p=>({...p,days:{}})))}
+  <p style="margin-top:36px">Prepared by:</p><p><br><b>${esc(S.user.name)}</b><br>${esc(S.user.position)}</p>`;
+ };
+ $('#sc').onchange=$('#dy').onchange=draw;draw();
+}
+async function admin(){
+ if(S.user.role!=='Admin'){location.hash='#home';return}
+ html('<p>Loading...</p>');
+ let D;try{D=await api('report')}catch(e){return html(esc(e.message))}
+ if(location.hash!=='#admin')return;
+ const qn=k=>'Q'+k.slice(1);
+ html(`<h1>Admin</h1>
+ <div class="card"><h2>Edit requests (${D.requests.length})</h2>${D.requests.map((r,i)=>`<div class="item"><b>${esc(r.name)}</b>, ${esc(r.school)}, Day ${r.day}<br>${esc(r.note)}<br><button class="btn sm" data-q="${i}" data-op="allow">Allow edit</button><button class="btn alt sm" data-q="${i}" data-op="deny">Decline</button></div>`).join('')||'<p class="mut">None</p>'}</div>
+ <div class="card"><h2>Copy and paste flags (${D.flags.length})</h2><p class="mut">"Blocked" means a paste was tried and stopped. "Possible" means a long text appeared at once. Voice typing or keyboard suggestions can also cause "possible", so please check before deciding.</p>${D.flags.map(f=>`<div class="item"><b>${esc(f.name)}</b>, ${esc(f.school)}, Day ${f.day}<br>${Object.entries(f.flags).map(([k,v])=>qn(k)+': '+(v.blocked?`<span class="tag bad">Blocked ${v.blocked}</span>`:'')+(v.possible?`<span class="tag warn">Possible ${v.possible}</span>`:'')).join(' &nbsp; ')}</div>`).join('')||'<p class="mut">None</p>'}</div>
+ <div class="card"><h2>Accounts (${D.people.length})</h2><input id="find" placeholder="Search name or school" aria-label="Search name or school"><div class="scroll"><table><tr><th>Name and email</th><th>PIN</th><th>Done</th><th>Settings</th></tr>${D.people.map((p,i)=>`<tr data-f="${esc((p.name+' '+p.school).toLowerCase())}"><td><b>${esc(p.name)}</b><br>${esc(p.email)}<br>${esc(p.school)}</td><td>${p.role==='Admin'?'Hidden':esc(p.pin)}${p.must==='Yes'?'<br><span class="tag">default</span>':''}</td><td>Day 1: ${p.days[1]==='done'?'Yes':'No'}<br>Day 2: ${p.days[2]==='done'?'Yes':'No'}<br>Post: ${p.posted?'Yes':'No'}</td><td>${p.role==='Admin'?'Admin':`<select data-i="${i}" data-op="role" aria-label="Role">${opts(['Teacher','School Head'],p.role)}</select><select data-i="${i}" data-op="status" aria-label="Status">${opts(['Active','On leave'],p.status)}</select><button class="btn alt sm" data-i="${i}" data-op="reset">Reset PIN</button>`}</td></tr>`).join('')}</table></div></div>
+ <form class="card"><h2>Add an account</h2><label>Complete name</label><input name="name" required><label>DepEd email</label><input name="email" type="email" required><label>School</label><select name="school">${opts(Object.keys(SCHOOLS),'')}</select><label>Position</label><select name="position">${opts(POSITIONS,'')}</select><button class="btn">Add</button></form>`);
+ const go=(el,body)=>run(el,async()=>{await api('admin',body);toast('Saved.');admin()});
+ $$('[data-q]',main).forEach(b=>b.onclick=()=>{const r=D.requests[b.dataset.q];go(b,{op:b.dataset.op,email:r.email,day:r.day})});
+ $$('button[data-i]',main).forEach(b=>b.onclick=()=>confirm('Reset this PIN to 2026?')&&go(b,{op:'reset',email:D.people[b.dataset.i].email}));
+ $$('select[data-i]',main).forEach(s=>s.onchange=()=>go(s,{op:s.dataset.op,value:s.value,email:D.people[s.dataset.i].email}));
+ $('#find').oninput=e=>$$('tr[data-f]',main).forEach(t=>t.hidden=!t.dataset.f.includes(e.target.value.toLowerCase()));
+ $('form',main).onsubmit=e=>{e.preventDefault();go($('form .btn',main),{op:'add',...Object.fromEntries(new FormData(e.target))})};
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+route();
+</script>
+</body>
+</html>

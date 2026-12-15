@@ -116,7 +116,7 @@ th,td{border:1px solid #aab3c4;padding:5px 6px;text-align:left;vertical-align:to
  <div id="clock"></div>
 </header>
 <div id="wrap"><nav></nav><main></main></div>
-<footer>Project BIGKIS, Cluster 4 &nbsp;|&nbsp; Developed by Mark Jumil T. Padilla, School Head &nbsp;|&nbsp; Version 1.6 &nbsp;|&nbsp; Latest update: December 15, 2026</footer>
+<footer>Project BIGKIS, Cluster 4 &nbsp;|&nbsp; Developed by Mark Jumil T. Padilla, School Head &nbsp;|&nbsp; Version 1.7 &nbsp;|&nbsp; Latest update: December 15, 2026</footer>
 <div id="toast" role="status"></div>
 <script>//---------------------------------------------------------------------
 //
@@ -2810,8 +2810,7 @@ function drawCert(c,sample){
  let y=1062+lines.length*size*1.38+34;
  text('Given this 15th day of December 2026 at Imelda, Zamboanga Sibugay, Philippines.',y,38,sans);
  x.restore();
- x.fillStyle='#222';x.fillRect(W/2-360,1532,720,3);
- text('JUTHER P. YORAG, EdD',1522,52,sans,null,'bold');text('School Principal IV, Cluster 4 Head',1578,36,sans);text('Imelda District',1622,36,sans);
+  text('JUTHER P. YORAG EdD',1522,52,sans,null,'bold');text('School Principal IV, Cluster 4 Head',1578,36,sans);text('Imelda District',1622,36,sans);
  x.textAlign='left';x.font='30px '+sans;x.fillStyle='#333';
  if(c.type==='participation')x.fillText('No. of hours rendered: 16',600,1370);
  x.fillText('Certificate No. '+(c.number||'not yet issued'),600,1412);
